@@ -4,12 +4,11 @@ namespace WebShop.Logic
 {
     public class CsvReader
     {
+        public List<Product> products = new List<Product>();
+        public List<Customer> customers = new List<Customer>();
+        public List<Order> orders = new List<Order>();
         public void Read()
         {
-            List<Product> products = new List<Product>();
-            List<Customer> customers = new List<Customer>();
-            List<Order> orders = new List<Order>();
-
             if (!File.Exists("products.csv"))
             {
                 Console.WriteLine("Nem talalhato a products.csv file");
@@ -95,11 +94,11 @@ namespace WebShop.Logic
                         continue;
                     }
 
-                    Customer? customer = customers.FirstOrDefault(c => c.Email == bontott_sor[4]);
+                    Customer? customer = customers.FirstOrDefault(c => c.Email == bontott_sor[2]);
 
                     if (customer == null)
                     {
-                        customer = new Customer(bontott_sor[4], bontott_sor[3], bontott_sor[5]);
+                        customer = new Customer(bontott_sor[2], bontott_sor[3], bontott_sor[4]);
                         customers.Add(customer);
                     }
 
@@ -127,7 +126,7 @@ namespace WebShop.Logic
                         }
                     }
 
-                    Product? product = products.FirstOrDefault(p => p.ProductCode == bontott_sor[2]);
+                    Product? product = products.FirstOrDefault(p => p.ProductCode == bontott_sor[5]);
 
                     if (product == null)
                     {

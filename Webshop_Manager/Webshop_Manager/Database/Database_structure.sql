@@ -3,15 +3,15 @@ USE WebshopManager;
 
 CREATE TABLE IF NOT EXISTS Categories(
     CategoryID INT AUTO_INCREMENT PRIMARY KEY,
-    CategoryName NVARCHAR(100) NOT NULL UNIQUE
+    CategoryName VARCHAR(100) NOT NULL UNIQUE
 );
 
 CREATE TABLE IF NOT EXISTS Products(
     ProductID INT AUTO_INCREMENT PRIMARY KEY,
-    ProductCode NVARCHAR(20) NOT NULL UNIQUE,
-    ProductName NVARCHAR(150) NOT NULL,
+    ProductCode VARCHAR(20) NOT NULL UNIQUE,
+    ProductName VARCHAR(150) NOT NULL,
     CategoryID INT NOT NULL,
-    Unit NVARCHAR(20) NOT NULL,
+    Unit VARCHAR(20) NOT NULL,
     ListPrice DECIMAL(12,2) NOT NULL CHECK(ListPrice >= 0),
 
     FOREIGN KEY (CategoryID) REFERENCES Categories(CategoryID)
@@ -19,17 +19,17 @@ CREATE TABLE IF NOT EXISTS Products(
 
 CREATE TABLE IF NOT EXISTS Customers(
     CustomerID INT AUTO_INCREMENT PRIMARY KEY,
-    Email NVARCHAR(150) NOT NULL UNIQUE,
-    CustomerName NVARCHAR(150) NOT NULL,
-    City NVARCHAR(100) NOT NULL
+    Email VARCHAR(150) NOT NULL UNIQUE,
+    CustomerName VARCHAR(150) NOT NULL,
+    City VARCHAR(100) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS Orders(
     OrderID INT AUTO_INCREMENT PRIMARY KEY,
-    OrderNumber NVARCHAR(20) NOT NULL UNIQUE,
+    OrderNumber VARCHAR(20) NOT NULL UNIQUE,
     OrderDate DATE NOT NULL,
     CustomerID INT NOT NULL,
-    Status NVARCHAR(20) NOT NULL CHECK (Status IN ('New', 'Processing', 'Shipped', 'Completed', 'Cancelled')),
+    Status VARCHAR(20) NOT NULL DEFAULT 'New' CHECK (Status IN ('New', 'Processing', 'Shipped', 'Completed', 'Cancelled')),
 
     FOREIGN KEY (CustomerID) REFERENCES Customers(CustomerID)
 );

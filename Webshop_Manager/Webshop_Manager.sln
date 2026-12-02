@@ -1,13 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.13.35913.81 d17.13
+VisualStudioVersion = 17.13.35913.81
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Webshop_Manager", "Webshop_Manager\Webshop_Manager.csproj", "{C99E99D3-789A-4E17-900E-905A112CC10B}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Webshop.DTO", "Webshop.DTO\Webshop.DTO.csproj", "{96EE175B-8CC0-47C5-8960-A3F342373E7A}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebShop.Logic", "WebShop.Logic\WebShop.Logic.csproj", "{FB9C9B7F-1F51-4BB3-AA88-4D4C00F4785A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Webshop.Console", "Webshop.Console\Webshop.Console.csproj", "{B2C469DE-A164-4FF7-AFAE-9972B20C4E4A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,10 +15,6 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{C99E99D3-789A-4E17-900E-905A112CC10B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{C99E99D3-789A-4E17-900E-905A112CC10B}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{C99E99D3-789A-4E17-900E-905A112CC10B}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{C99E99D3-789A-4E17-900E-905A112CC10B}.Release|Any CPU.Build.0 = Release|Any CPU
 		{96EE175B-8CC0-47C5-8960-A3F342373E7A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{96EE175B-8CC0-47C5-8960-A3F342373E7A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{96EE175B-8CC0-47C5-8960-A3F342373E7A}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -27,6 +23,10 @@ Global
 		{FB9C9B7F-1F51-4BB3-AA88-4D4C00F4785A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FB9C9B7F-1F51-4BB3-AA88-4D4C00F4785A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FB9C9B7F-1F51-4BB3-AA88-4D4C00F4785A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B2C469DE-A164-4FF7-AFAE-9972B20C4E4A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B2C469DE-A164-4FF7-AFAE-9972B20C4E4A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B2C469DE-A164-4FF7-AFAE-9972B20C4E4A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B2C469DE-A164-4FF7-AFAE-9972B20C4E4A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
