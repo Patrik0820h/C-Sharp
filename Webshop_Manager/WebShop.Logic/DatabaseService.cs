@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -236,9 +237,9 @@ namespace WebShop.Logic
             {
                 conn.Open();
 
-                string legdragabb = "SELECT p.ProductName, c.CategoryName, CONCAT(p.ListPrice, ' Ft') FROM Products p LEFT JOIN Categories c ON p.CategoryID = c.CategoryID ORDER BY p.ListPrice DESC LIMIT 1";
-                string legolcsobb = "SELECT p.ProductName, c.CategoryName, CONCAT(p.ListPrice, ' Ft') FROM Products p LEFT JOIN Categories c ON p.CategoryID = c.CategoryID ORDER BY p.ListPrice ASC LIMIT 1";
-                string atlagar = "SELECT CONCAT(AVG(ListPrice) FROM Products";
+                string legdragabb = "SELECT p.ProductName, c.CategoryName, CONCAT(ROUND(p.ListPrice, 0), ' Ft') AS ListPrice FROM Products p LEFT JOIN Categories c ON p.CategoryID = c.CategoryID ORDER BY p.ListPrice DESC LIMIT 1";
+                string legolcsobb = "SELECT p.ProductName, c.CategoryName, CONCAT(ROUND(p.ListPrice, 0), ' Ft') AS ListPrice FROM Products p LEFT JOIN Categories c ON p.CategoryID = c.CategoryID ORDER BY p.ListPrice ASC LIMIT 1";
+                string atlagar = "SELECT CONCAT(ROUND(AVG(ListPrice), 0), ' Ft') AS ListPrice FROM Products";
 
                 using (MySqlCommand cmd = new MySqlCommand(legdragabb, conn))
                 {
@@ -265,6 +266,188 @@ namespace WebShop.Logic
                 using (MySqlCommand cmd = new MySqlCommand(atlagar, conn))
                 {
                     adatok.Add(cmd.ExecuteScalar().ToString());
+                }
+            }
+
+            return adatok;
+        }
+
+        public List<string> Rendelesi_statisztika(string connString)
+        {
+            List<string> adatok = new List<string>();
+
+            using (MySqlConnection conn = new MySqlConnection(connString))
+            {
+                conn.Open();
+
+                string legnagyobbrendeles = "SELECT o.OrderNumber, c.CustomerName, DATE_FORMAT(o.OrderDate, '%Y.%m.%d') AS OrderDate, CONCAT(ROUND(SUM(oi.Quantity*oi.UnitPrice), 0), ' Ft') AS Vegosszeg FROM Orders o LEFT JOIN Customers c ON o.CustomerID = c.CustomerID LEFT JOIN OrderItems oi ON o.OrderID = oi.OrderID GROUP BY o.OrderNumber ORDER BY SUM(oi.Quantity*oi.UnitPrice) DESC LIMIT 1";
+                string legkissebb = "SELECT o.OrderNumber, c.CustomerName, DATE_FORMAT(o.OrderDate, '%Y.%m.%d') AS OrderDate, CONCAT(ROUND(SUM(oi.Quantity*oi.UnitPrice), 0), ' Ft') AS Vegosszeg FROM Orders o LEFT JOIN Customers c ON o.CustomerID = c.CustomerID LEFT JOIN OrderItems oi ON o.OrderID = oi.OrderID GROUP BY o.OrderNumber ORDER BY SUM(oi.Quantity*oi.UnitPrice) ASC LIMIT 1";
+                string atlagrendeles = "SELECT CONCAT(ROUND(AVG(osszeg), 0), ' Ft') AS atlag FROM (SELECT SUM(Quantity * UnitPrice) AS osszeg FROM OrderItems GROUP BY OrderID) as rendelesek";
+
+                using (MySqlCommand cmd = new MySqlCommand(legnagyobbrendeles, conn))
+                {
+                    using (MySqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        dr.Read();
+                        adatok.Add(dr["OrderNumber"].ToString());
+                        adatok.Add(dr["CustomerName"].ToString());
+                        adatok.Add(dr["OrderDate"].ToString());
+                        adatok.Add(dr["Vegosszeg"].ToString());
+                    }
+                }
+                using (MySqlCommand cmd = new MySqlCommand(legkissebb, conn))
+                {
+                    using (MySqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        dr.Read();
+                        adatok.Add(dr["OrderNumber"].ToString());
+                        adatok.Add(dr["CustomerName"].ToString());
+                        adatok.Add(dr["OrderDate"].ToString());
+                        adatok.Add(dr["Vegosszeg"].ToString());
+                    }
+                }
+                using (MySqlCommand cmd = new MySqlCommand(atlagrendeles, conn))
+                {
+                    using (MySqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        dr.Read();
+                        adatok.Add(dr["atlag"].ToString());
+                    }
+                }
+            }
+
+            return adatok;
+        }
+
+        public List<string[]> VasarloiOsszesites(string connString)
+        {
+            List<string[]> adatok = new List<string[]>();
+
+            using (MySqlConnection conn = new MySqlConnection(connString))
+            {
+                conn.Open();
+
+                string query = "SELECT c.CustomerName, c.City, COUNT(DISTINCT o.OrderID) AS rendelesek, CONCAT(ROUND(SUM(oi.Quantity*oi.UnitPrice), 0), ' Ft') AS Osszesen FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID LEFT JOIN OrderItems oi ON o.OrderID = oi.OrderID GROUP BY c.CustomerID ORDER BY rendelesek DESC";
+                using (MySqlCommand cmd = new MySqlCommand(query, conn))
+                {
+                    using (MySqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        while (dr.Read())
+                        {
+                            adatok.Add(new string[] { dr["CustomerName"].ToString(), dr["City"].ToString(), dr["rendelesek"].ToString(), dr["Osszesen"].ToString() });
+                        }
+                    }
+                }
+            }
+
+            return adatok;
+        }
+
+        public List<string[]> TermekSzures(string connString, int min, int max, int rendezes)
+        {
+            List<string[]> adatok = new List<string[]>();
+
+            string irany = rendezes == 2 ? "DESC" : "ASC";
+
+            using (MySqlConnection conn = new MySqlConnection(connString))
+            {
+                conn.Open();
+
+                string query = "SELECT p.ProductCode, p.ProductName, c.CategoryName, ROUND(p.ListPrice, 0) AS Ar FROM Products p LEFT JOIN Categories c ON p.CategoryID = c.CategoryID WHERE p.ListPrice BETWEEN @Min AND @Max ORDER BY p.ListPrice " + irany;
+
+                using (MySqlCommand cmd = new MySqlCommand(query,conn))
+                {
+                    cmd.Parameters.AddWithValue("@Min", min);
+                    cmd.Parameters.AddWithValue("@Max", max);
+
+                    using (MySqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        while(dr.Read())
+                        {
+                            adatok.Add(new string[] { dr["ProductCode"].ToString(), dr["ProductName"].ToString(), dr["CategoryName"].ToString(), dr["Ar"].ToString() });
+                        }
+                    }
+                }
+            }
+            return adatok;
+        }
+
+        public string[]? VasarloAdatok(string connString, string email)
+        {
+            using (MySqlConnection conn = new MySqlConnection(connString))
+            {
+                conn.Open();
+
+                string query = "SELECT c.CustomerName, c.City, CONCAT(ROUND(SUM(oi.Quantity * oi.UnitPrice), 0), ' Ft') AS Osszes FROM Customers c LEFT JOIN Orders o ON c.CustomerID = o.CustomerID LEFT JOIN OrderItems oi ON o.OrderID = oi.OrderID WHERE c.Email = @Email GROUP BY c.CustomerID";
+
+                using (MySqlCommand cmd = new MySqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Email", email);
+
+                    using (MySqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        if (!dr.Read())
+                        {
+                            return null;
+                        }
+                        return new string[] { dr["CustomerName"].ToString(), dr["City"].ToString(), dr["Osszes"].ToString() };
+                    }
+                }
+            }
+        }
+
+        public List<string[]> VasarloRendelesei(string connString, string email)
+        {
+            List<string[]> adatok = new List<string[]>();
+
+            using (MySqlConnection conn = new MySqlConnection(connString))
+            {
+                conn.Open();
+
+                string query = "SELECT o.OrderNumber, DATE_FORMAT(o.OrderDate, '%Y.%m.%d.') AS Datum, COUNT(*) AS Termekek, CONCAT(ROUND(SUM(oi.Quantity * oi.UnitPrice), 0), ' Ft') AS Vegosszeg FROM Orders o JOIN Customers c ON o.CustomerID = c.CustomerID JOIN OrderItems oi ON o.OrderID = oi.OrderID WHERE c.Email = @Email GROUP BY o.OrderID ORDER BY o.OrderDate";
+
+                using (MySqlCommand cmd = new MySqlCommand(query,conn))
+                {
+                    cmd.Parameters.AddWithValue("@Email", email);
+
+                    using (MySqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        while (dr.Read())
+                        {
+                            adatok.Add(new string[] { dr["OrderNumber"].ToString(), dr["Datum"].ToString(), dr["Termekek"].ToString(), dr["Vegosszeg"].ToString() });
+                        }
+                    }
+                }
+            }
+            return adatok;
+        }
+
+        public List<string> WebshopStatisztika(string connString)
+        {
+            List<string> adatok = new List<string>();
+
+            string[] lekerdezesek =
+            {
+                "SELECT COUNT(*) FROM Orders",
+                "SELECT COUNT(*) FROM OrderItems",
+                "SELECT ROUND(SUM(Quantity * UnitPrice)) FROM OrderItems",
+                "SELECT ROUND(SUM(Quantity * UnitPrice) / COUNT(DISTINCT OrderID)) FROM OrderItems",
+                "SELECT p.ProductName FROM OrderItems oi JOIN Products p ON oi.ProductID = p.ProductID GROUP BY p.ProductID ORDER BY SUM(oi.Quantity) DESC LIMIT 1",
+                "SELECT SUM(Quantity) FROM OrderItems GROUP BY ProductID ORDER BY SUM(Quantity) DESC LIMIT 1",
+                "SELECT c.CustomerName FROM Customers c JOIN Orders o ON c.CustomerID = o.CustomerID GROUP BY c.CustomerID ORDER BY COUNT(*) DESC LIMIT 1",
+                "SELECT COUNT(*) FROM Orders GROUP BY CustomerID ORDER BY COUNT(*) DESC LIMIT 1"
+            };
+
+            using (MySqlConnection conn = new MySqlConnection(connString))
+            {
+                conn.Open();
+
+                foreach (string query in lekerdezesek)
+                {
+                    using (MySqlCommand cmd = new MySqlCommand(query, conn))
+                    {
+                        adatok.Add(cmd.ExecuteScalar().ToString());
+                    }
                 }
             }
 
